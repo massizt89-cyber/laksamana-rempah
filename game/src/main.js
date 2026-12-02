@@ -111,6 +111,8 @@ initHUD(world, {
     world.message = 'Waypoint ditandai — ikuti garis merah putus-putus';
     world.messageTimer = 3;
   },
+  onHideTutorial: () => { world.tutorial.hidden = true; },
+  onShowTutorial: () => { world.tutorial.hidden = false; },
   hasSave: () => loadSave() !== null,
 });
 

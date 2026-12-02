@@ -40,8 +40,10 @@
   #cargopanel { left: 16px; bottom: 64px; width: 340px; display: none; }
   #message { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); background: rgba(247, 234, 208, 0.96); border: 2px solid #5b4636; border-radius: 20px; padding: 8px 18px; font-size: 15px; font-weight: bold; display: none; pointer-events: auto; white-space: nowrap; max-width: 900px; overflow: hidden; text-overflow: ellipsis; }
   #hint { position: absolute; bottom: 16px; left: 340px; width: 600px; text-align: center; background: rgba(247, 234, 208, 0.9); border: 1px solid #5b4636; border-radius: 14px; padding: 5px 10px; font-size: 13px; pointer-events: auto; box-sizing: border-box; }
-  #tutorial { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); width: 440px; background: rgba(247, 234, 208, 0.96); border: 2px solid #7a2d12; border-radius: 10px; padding: 10px 14px; pointer-events: auto; display: none; box-sizing: border-box; }
-  #tutorial h3 { margin: 0 0 4px 0; font-size: 14px; color: #7a2d12; }
+  #tutorial { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); width: 440px; max-width: 92vw; background: rgba(247, 234, 208, 0.96); border: 2px solid #7a2d12; border-radius: 10px; padding: 10px 14px; pointer-events: auto; display: none; box-sizing: border-box; }
+  #tutorial h3 { margin: 0 0 4px 0; font-size: 14px; color: #7a2d12; padding-right: 28px; }
+  #tut-close { position: absolute; top: 6px; right: 6px; font-size: 16px; line-height: 1; padding: 2px 9px; }
+  #tutpill { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); display: none; white-space: nowrap; max-width: 92vw; }
   #tutorial .step { font-size: 13px; line-height: 1.5; }
   #tutorial .done { color: #2a6f4f; }
   #edge-labels { position: absolute; inset: 0; pointer-events: none; }
@@ -80,7 +82,8 @@
   <div id="cargopanel" class="panel"><h3>MUATAN &amp; KRU</h3><div class="row" id="cargotext"></div><div class="row small" id="crewtext"></div></div>
   <div id="message"></div>
   <div id="hint">▲/W: layar &nbsp;·&nbsp; Spasi: meriam &nbsp;·&nbsp; T: dagang &nbsp;·&nbsp; R: rute &nbsp;·&nbsp; Klik laut: waypoint &nbsp;·&nbsp; C: muatan &nbsp;·&nbsp; M: suara</div>
-  <div id="tutorial"><h3>PELAYARAN PERTAMA — IKUTI 3 LANGKAH INI</h3><div class="step" id="tut-step0"></div><div class="step" id="tut-step1"></div><div class="step" id="tut-step2"></div></div>
+  <div id="tutorial"><button id="tut-close" class="btn sm" title="Tutup panduan">×</button><h3>PELAYARAN PERTAMA — IKUTI 3 LANGKAH INI</h3><div class="step" id="tut-step0"></div><div class="step" id="tut-step1"></div><div class="step" id="tut-step2"></div></div>
+  <button id="tutpill" class="btn sm" title="Buka lagi panduan pelayaran pertama">PANDUAN — PELAYARAN PERTAMA (?)</button>
   <div id="edge-labels"></div>
 </div>
 <div id="screen-title" class="screen"><div class="sheet">

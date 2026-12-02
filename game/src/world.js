@@ -37,7 +37,7 @@ export function createWorld(seed) {
     camera: { x: 0, y: 0 },
     spawnTimer: 18, gameOver: false, victory: false, shake: 0,
     waypoint: null,
-    tutorial: { step: 0, done: false, tradedMark: 0, startPort: null, routesMark: 0 },
+    tutorial: { step: 0, done: false, tradedMark: 0, startPort: null, routesMark: 0, hidden: false },
     stats: { shotsFired: 0, hits: 0, sunk: 0, traded: 0, profit: 0, routesDone: 0, distance: 0 },
   };
   updateCamera(world);

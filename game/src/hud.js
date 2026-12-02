@@ -246,6 +246,10 @@ export function initHUD(world, cb) {
     setQuality(q);
     $('qualitybtn').textContent = q === 'tinggi' ? 'KUALITAS: TINGGI' : 'KUALITAS: RENDAH';
   });
+  // Panel tutorial bisa ditutup (×) dan dibuka lagi via pil PANDUAN di
+  // tempat yang sama — tanpa menghentikan langkah tutorialnya.
+  $('tut-close').addEventListener('click', () => cb.onHideTutorial());
+  $('tutpill').addEventListener('click', () => cb.onShowTutorial());
   buildPlanner(world);
 }
 
@@ -295,9 +299,10 @@ export function updateHUD(world, opts = {}) {
   } else {
     msg.style.display = 'none';
   }
-  // Tutorial 3 langkah.
+  // Tutorial 3 langkah (bisa disembunyikan sementara via ×; dibuka lagi via pil PANDUAN).
   const tut = $('tutorial');
-  if (world.tutorial && !world.tutorial.done && s === 'play') {
+  $('tutpill').style.display = (world.tutorial && !world.tutorial.done && world.tutorial.hidden && s === 'play') ? 'inline-block' : 'none';
+  if (world.tutorial && !world.tutorial.done && !world.tutorial.hidden && s === 'play') {
     tut.style.display = 'block';
     const step = world.tutorial.step;
     const mark = (i, text) => {

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laksamana Rempah — Armada Nusantara</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #159a90; font-family: Georgia, 'Times New Roman', serif; color: #3d2c1e; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #selftest { position: fixed; left: 0; top: 0; z-index: 10; display: none; background: #fff; color: #000; font: 12px monospace; white-space: pre-wrap; max-width: 100%; }
+  #hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+  .panel { position: absolute; background: rgba(247, 234, 208, 0.94); border: 2px solid #5b4636; border-radius: 10px; padding: 10px 12px; pointer-events: auto; box-sizing: border-box; }
+  .panel h3 { margin: 0 0 6px 0; font-size: 15px; color: #7a2d12; letter-spacing: 1px; }
+  .panel .row { font-size: 14px; line-height: 1.45; white-space: pre-line; }
+  .panel .small { font-size: 12px; color: #6b5a44; }
+  #topbar { position: absolute; left: 0; right: 0; top: 0; height: 62px; background: rgba(247, 234, 208, 0.94); border-bottom: 2px solid #5b4636; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; box-sizing: border-box; pointer-events: auto; }
+  #topbar .title { font-size: 19px; font-weight: bold; color: #7a2d12; letter-spacing: 1px; flex-shrink: 0; white-space: nowrap; }
+  #topbar .stats { font-size: 15px; font-weight: bold; flex-shrink: 0; white-space: nowrap; }
+  #topbtns { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  #topbtns .btn { white-space: nowrap; }
+  #goalwrap { width: 250px; flex-shrink: 1; min-width: 120px; }
+  #goaltext { font-size: 12px; white-space: nowrap; }
+  #goaltext { font-size: 12px; font-weight: bold; color: #7a2d12; white-space: nowrap; }
+  .bar.goal { margin: 3px 0 0 0; }
+  .bar.goal > div { background: #d9a441; }
+  #windpanel { left: 16px; top: 74px; width: 248px; }
+  #windpanel .rosewrap { display: flex; gap: 10px; align-items: center; }
+  #rosecv { flex-shrink: 0; }
+  #windpanel .rosewrap > div { min-width: 0; }
+  #windtext { font-size: 13px; }
+  #routepanel { right: 16px; top: 74px; width: 300px; }
+  #minimap-wrap { right: 16px; top: 204px; width: 300px; }
+  #minimap { display: block; border: 1px solid #5b4636; border-radius: 6px; cursor: crosshair; background: #bfe8e0; }
+  #cannonbar { right: 16px; bottom: 16px; width: 340px; }
+  .bar { height: 10px; background: #d9c8a8; border: 1px solid #5b4636; border-radius: 5px; overflow: hidden; margin: 3px 0 6px 0; }
+  .bar > div { height: 100%; background: #2a6f4f; }
+  .bar.reload > div { background: #d7263d; }
+  #cargotoggle { position: absolute; left: 16px; bottom: 16px; }
+  #cargopanel { left: 16px; bottom: 64px; width: 340px; display: none; }
+  #message { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); background: rgba(247, 234, 208, 0.96); border: 2px solid #5b4636; border-radius: 20px; padding: 8px 18px; font-size: 15px; font-weight: bold; display: none; pointer-events: auto; white-space: nowrap; max-width: 900px; overflow: hidden; text-overflow: ellipsis; }
+  #hint { position: absolute; bottom: 16px; left: 340px; width: 600px; text-align: center; background: rgba(247, 234, 208, 0.9); border: 1px solid #5b4636; border-radius: 14px; padding: 5px 10px; font-size: 13px; pointer-events: auto; box-sizing: border-box; }
+  #tutorial { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); width: 440px; background: rgba(247, 234, 208, 0.96); border: 2px solid #7a2d12; border-radius: 10px; padding: 10px 14px; pointer-events: auto; display: none; box-sizing: border-box; }
+  #tutorial h3 { margin: 0 0 4px 0; font-size: 14px; color: #7a2d12; }
+  #tutorial .step { font-size: 13px; line-height: 1.5; }
+  #tutorial .done { color: #2a6f4f; }
+  #edge-labels { position: absolute; inset: 0; pointer-events: none; }
+  .edge-label { position: absolute; background: rgba(215, 38, 61, 0.92); color: #fff; font-size: 12px; font-weight: bold; padding: 4px 8px; border-radius: 12px; white-space: nowrap; transform: translate(-50%, -50%); display: none; }
+  .btn { font-family: Georgia, serif; font-size: 15px; font-weight: bold; color: #3d2c1e; background: #efe0bd; border: 2px solid #5b4636; border-radius: 8px; padding: 8px 14px; cursor: pointer; pointer-events: auto; }
+  .btn:hover { background: #e2cd9a; }
+  .btn.primary { background: #d7263d; color: #fff; border-color: #7a1a1a; }
+  .btn.primary:hover { background: #b81f32; }
+  .btn.sm { font-size: 13px; padding: 4px 10px; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .screen { position: fixed; inset: 0; z-index: 20; background: rgba(20, 40, 38, 0.55); display: none; align-items: center; justify-content: center; }
+  .screen .sheet { background: #f7ead0; border: 3px solid #5b4636; border-radius: 14px; padding: 16px 28px; width: 920px; max-width: 94vw; max-height: 92vh; overflow-y: auto; box-sizing: border-box; }
+  .screen h1 { margin: 0 0 4px 0; font-size: 30px; color: #7a2d12; text-align: center; }
+  .screen h2 { margin: 14px 0 6px 0; font-size: 17px; color: #7a2d12; }
+  .screen .sub { text-align: center; font-size: 14px; color: #6b5a44; margin-bottom: 12px; }
+  .screen .center { text-align: center; }
+  .screen .howto { font-size: 14px; line-height: 1.7; margin: 10px auto; width: 640px; }
+  table.trade { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.trade th { text-align: left; color: #7a2d12; padding: 4px 6px; border-bottom: 2px solid #5b4636; }
+  table.trade td { padding: 5px 6px; border-bottom: 1px solid #d9c8a8; vertical-align: middle; }
+  .route-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid #d9c8a8; border-radius: 8px; padding: 7px 12px; margin: 5px 0; background: #efe0bd; }
+  .route-row.current { border-color: #d7263d; background: #f3d9c8; }
+  .route-row .info { font-size: 15px; }
+  .route-row .risk { font-size: 12px; color: #6b5a44; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Laksamana Rempah: kapal dagang Nusantara mengangkut rempah antarpelabuhan, melawan kapal Eropa"></canvas>
+<div id="hud">
+  <div id="topbar"><span class="title">LAKSAMANA REMPAH — ARMADA NUSANTARA</span><div id="goalwrap"><div id="goaltext"></div><div class="bar goal"><div id="goalfill" style="width:0%"></div></div></div><span class="stats" id="topstats"></span><span id="topbtns"><button id="mutebtn" class="btn sm">SUARA: ON</button><button id="qualitybtn" class="btn sm">KUALITAS: TINGGI</button></span></div>
+  <div id="windpanel" class="panel"><h3>ANGIN</h3><div class="rosewrap"><canvas id="rosecv" width="76" height="76"></canvas><div><div class="row" id="windtext"></div></div></div></div>
+  <div id="routepanel" class="panel"><h3>RUTE</h3><div class="row" id="routetext"></div><div class="row small" id="routescore"></div></div>
+  <div id="minimap-wrap" class="panel"><h3>PETA — KLIK UNTUK TANDAI TUJUAN</h3><canvas id="minimap" width="272" height="128"></canvas><div class="small">Klik laut di peta / layar permainan = waypoint. Garis merah = tujuan.</div></div>
+  <div id="cannonbar" class="panel"><h3>MERIAM &amp; LAMBUNG</h3><div class="row" id="cannontext"></div><div class="bar reload"><div id="reload-right" style="width:100%"></div></div><div class="bar reload"><div id="reload-left" style="width:100%"></div></div><div class="row small">Lambung <span id="hulltext"></span></div><div class="bar"><div id="hullbar" style="width:100%"></div></div></div>
+  <button id="cargotoggle" class="btn">MUATAN ▸</button>
+  <div id="cargopanel" class="panel"><h3>MUATAN &amp; KRU</h3><div class="row" id="cargotext"></div><div class="row small" id="crewtext"></div></div>
+  <div id="message"></div>
+  <div id="hint">▲/W: layar &nbsp;·&nbsp; Spasi: meriam &nbsp;·&nbsp; T: dagang &nbsp;·&nbsp; R: rute &nbsp;·&nbsp; Klik laut: waypoint &nbsp;·&nbsp; C: muatan &nbsp;·&nbsp; M: suara</div>
+  <div id="tutorial"><h3>PELAYARAN PERTAMA — IKUTI 3 LANGKAH INI</h3><div class="step" id="tut-step0"></div><div class="step" id="tut-step1"></div><div class="step" id="tut-step2"></div></div>
+  <div id="edge-labels"></div>
+</div>
+<div id="screen-title" class="screen"><div class="sheet">
+  <h1>LAKSAMANA REMPAH</h1>
+  <div class="sub">ARMADA NUSANTARA — kapal dagang, rempah, dan meriam melawan armada Eropa</div>
+  <div class="howto">
+    <b>Cara berlayar:</b> tahan <b>▲ / W</b> untuk mengembangkan layar (laju mengikuti angin — melawan angin lambat, searah angin cepat). <b>◀ ▶</b> membelokkan kapal.<br>
+    <b>Meriam:</b> tekan <b>Spasi</b> — broadside selalu menembak, tapi amunisi terbatas (24 bola). Tembakan hanya penuh bila musuh di dalam busur kuning; tembak ke air kosong = bola terbuang.<br>
+    <b>Dagang:</b> sandar di pelabuhan lalu tekan <b>T</b> — beli murah, jual mahal di pelabuhan jauh. <b>R</b> membuka perencana rute; klik laut/peta untuk menandai tujuan (waypoint).<br>
+    <b>Tujuan:</b> kumpulkan <b>10.000 emas</b> dari dagang + rampasan — capai itu sebelum kapal karam! Bar emas di bilah atas menunjukkan progresmu.
+  </div>
+  <div class="center"><button id="btn-start" class="btn primary">MULAI BERLAYAR (Enter)</button> <button id="btn-continue" class="btn">LANJUTKAN PELAYARAN</button></div>
+</div></div>
+<div id="screen-trade" class="screen"><div class="sheet">
+  <h1 id="trade-port">PELABUHAN — PASAR REMPAH</h1>
+  <div class="sub" id="trade-wallet"></div>
+  <h2>REMPAH</h2>
+  <table class="trade"><thead><tr><th>Rempah</th><th>Harga</th><th>Beli</th><th>Jual</th><th>Milikmu</th></tr></thead><tbody id="trade-spices"></tbody></table>
+  <h2>UPGRADE KAPAL — 8 PILIHAN</h2>
+  <div id="trade-upgrades"></div>
+  <div class="center" style="margin-top:14px"><button id="btn-trade-close" class="btn">TUTUP (T)</button></div>
+</div></div>
+<div id="screen-planner" class="screen"><div class="sheet">
+  <h1>PERENCANA RUTE</h1>
+  <div class="sub">Klik "TANDAI TUJUAN" untuk menandai pelabuhan tujuan di peta (waypoint). Atau klik langsung laut di layar permainan / peta mini.</div>
+  <div id="planner-routes"></div>
+  <div class="center" style="margin-top:14px"><button id="btn-planner-close" class="btn">TUTUP (R)</button></div>
+</div></div>
+<div id="screen-end" class="screen"><div class="sheet">
+  <h1 id="end-title">KAPAL KARAM</h1>
+  <div class="sub" id="end-stats"></div>
+  <div class="center"><button id="btn-restart" class="btn primary">BERLAYAR LAGI (Enter)</button></div>
+</div></div>
+<p id="status" role="status" aria-live="polite"></p>
+<pre id="selftest"></pre>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
